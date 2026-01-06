@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#40FFFFFF"> <!-- Color del efecto ripple (blanco semitransparente) -->
+
+    <!-- Máscara para el ripple, define la forma del efecto -->
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/white" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+
+    <!-- Contenido del fondo, que cambia según el estado -->
+    <item>
+        <selector>
+            <!-- Estado cuando el item está seleccionado (checked) -->
+            <item android:state_checked="true">
+                <layer-list>
+                    <!-- Fondo oscuro con esquinas redondeadas -->
+                    <item>
+                        <shape android:shape="rectangle">
+                            <solid android:color="#622726" />
+                            <corners android:radius="8dp" />
+                        </shape>
+                    </item>
+                    <item android:width="4dp" android:gravity="start">
+                        <shape android:shape="rectangle">
+                            <solid android:color="#F32121" />
+                            <!-- Redondea solo las esquinas izquierdas para que encaje -->
+                            <corners android:topLeftRadius="8dp" android:bottomLeftRadius="8dp" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@android:color/transparent" />
+                    <corners android:radius="8dp" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+
+</ripple>

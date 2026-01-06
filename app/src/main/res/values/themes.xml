@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.RedsBars" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Colores opcionales -->
+    </style>
+    <style name="NavMenuText">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+
+</resources>

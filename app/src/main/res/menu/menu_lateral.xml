@@ -1,0 +1,19 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:title="Resumen"
+        android:icon="@drawable/round_home_24"
+        android:checkable="true"/>
+
+    <item
+        android:id="@+id/nav_users"
+        android:title="Usuarios"
+        android:icon="@drawable/baseline_person_24"
+        android:checkable="true"/>
+
+    <item
+        android:id="@+id/nav_payments"
+        android:title="Pagos"
+        android:icon="@drawable/baseline_paid_24"
+        android:checkable="true"/>
+</menu>

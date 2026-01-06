@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1067095216250",
+    "project_id": "redbarsgym",
+    "storage_bucket": "redbarsgym.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1067095216250:android:74f5448cbb3f8c7f6cebc3",
+        "android_client_info": {
+          "package_name": "com.example.redsbars"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCvuQZCi_Tz1z6yrVtNx0ohUxEoJ-0iWds"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

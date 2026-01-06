@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <!-- Nombre -->
+    <TextView
+        android:id="@+id/tvNombre"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Nombre del cliente"
+        android:textStyle="bold"
+        android:textSize="16sp" />
+
+    <!-- Contacto -->
+    <TextView
+        android:id="@+id/tvContacto"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Contacto"
+        android:textSize="14sp" />
+
+    <!-- Info inferior -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="6dp">
+
+        <TextView
+            android:id="@+id/tvDias"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Días: 12"
+            android:layout_marginEnd="16dp" />
+
+        <TextView
+            android:id="@+id/tvPago"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="NO PAGÓ" />
+
+    </LinearLayout>
+
+    <!-- Fecha de alta -->
+    <TextView
+        android:id="@+id/tvFechaAlta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Alta: 01/01/2026"
+        android:textSize="12sp"
+        android:textColor="#777777"
+        android:layout_marginTop="4dp" />
+
+</LinearLayout>

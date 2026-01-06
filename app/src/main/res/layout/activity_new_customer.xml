@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".NewCustomerActivity">
+
+    <ImageView
+        android:id="@+id/atras"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="24dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/baseline_arrow_back_24"
+        app:tint="@color/darkgray"
+        tools:ignore="InvalidId" />
+
+    <de.hdodenhof.circleimageview.CircleImageView
+        android:id="@+id/profile_image"
+        android:layout_width="106dp"
+        android:layout_height="106dp"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/profilepic"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/perfiltxt" />
+
+    <TextView
+        android:id="@+id/perfiltxt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/inter_semibold"
+        android:text="Nuevo usuario"
+        android:textColor="@color/RedOxblood"
+        android:textSize="24sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+
+    <TextView
+        android:id="@+id/nombretit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/inter_semibold"
+        android:text="Nombre Completo"
+        android:textSize="20sp"
+        app:layout_constraintStart_toStartOf="@+id/cliente"
+        app:layout_constraintTop_toBottomOf="@+id/profile_image" />
+
+    <EditText
+        android:id="@+id/cliente"
+        android:layout_width="300sp"
+        android:layout_height="48sp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/textinputbox"
+        android:ems="10"
+        android:fontFamily="@font/inter"
+        android:hint="Ingresa el nombre"
+        android:inputType="textPersonName"
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColorHint="@color/lightgray"
+        android:textSize="20sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/nombretit" />
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/inter_semibold"
+        android:text="Teléfono"
+        android:textSize="20sp"
+        app:layout_constraintStart_toStartOf="@+id/cliente"
+        app:layout_constraintTop_toBottomOf="@+id/cliente" />
+
+    <EditText
+        android:id="@+id/phone"
+        android:layout_width="300sp"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/textinputbox"
+        android:fontFamily="@font/inter"
+        android:hint="Ingresa el teléfono"
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColorHint="@color/lightgray"
+        android:inputType="phone"
+        android:textSize="20sp"
+        app:layout_constraintEnd_toEndOf="@+id/cliente"
+        app:layout_constraintStart_toStartOf="@+id/cliente"
+        app:layout_constraintTop_toBottomOf="@+id/textView"/>
+
+
+    <TextView
+        android:id="@+id/emailtit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/inter_semibold"
+        android:text="Email"
+        android:textSize="20sp"
+        app:layout_constraintStart_toStartOf="@+id/phone"
+        app:layout_constraintTop_toBottomOf="@+id/phone" />
+
+    <EditText
+        android:id="@+id/emailedittext"
+        android:layout_width="300sp"
+        android:layout_height="48sp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/textinputbox"
+        android:ems="10"
+        android:fontFamily="@font/inter"
+        android:hint="example@example.com"
+        android:inputType="textEmailAddress"
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColorHint="@color/lightgray"
+        android:textSize="20sp"
+        app:layout_constraintStart_toStartOf="@+id/emailtit"
+        app:layout_constraintTop_toBottomOf="@+id/emailtit" />
+
+    <TextView
+        android:id="@+id/observaciones"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/inter_semibold"
+        android:text="Observaciones"
+        android:textSize="20sp"
+        app:layout_constraintStart_toStartOf="@+id/emailedittext"
+        app:layout_constraintTop_toBottomOf="@+id/emailedittext" />
+
+    <EditText
+        android:id="@+id/observacionesEditText"
+        android:layout_width="300sp"
+        android:layout_height="48sp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/textinputbox"
+        android:hint="Observaciones"
+        android:fontFamily="@font/inter"
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColorHint="@color/lightgray"
+        android:textSize="20sp"
+        app:layout_constraintStart_toStartOf="@+id/observaciones"
+        app:layout_constraintTop_toBottomOf="@+id/observaciones" />
+
+    <TextView
+        android:id="@+id/pagoText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Pago"
+        android:textSize="20sp"
+        android:fontFamily="@font/inter_semibold"
+        app:layout_constraintStart_toStartOf="@+id/observacionesEditText"
+        app:layout_constraintTop_toBottomOf="@+id/observacionesEditText" />
+
+    <CheckBox
+        android:id="@+id/checkBox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Ya realizó el pago"
+        android:fontFamily="@font/inter"
+        android:textSize="16sp"
+        android:layout_marginTop="8dp"
+        app:layout_constraintStart_toStartOf="@+id/pagoText"
+        app:layout_constraintTop_toBottomOf="@+id/pagoText" />
+
+    <Button
+        android:id="@+id/aceptar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:layout_marginEnd="32dp"
+        android:backgroundTint="@color/RedOxblood"
+        android:fontFamily="@font/inter"
+        android:text="Agregar cliente"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="24sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/textView4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Próximo pago"
+        android:textSize="20sp"
+        android:fontFamily="@font/inter_semibold"
+        app:layout_constraintStart_toStartOf="@+id/checkBox"
+        app:layout_constraintTop_toBottomOf="@+id/checkBox" />
+
+    <EditText
+        android:id="@+id/fechaProximo"
+        android:layout_width="320sp"
+        android:layout_height="48sp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/textinputbox"
+        android:clickable="true"
+        android:focusable="false"
+        android:fontFamily="@font/inter"
+        android:hint="YYYY-MM-DD"
+        android:inputType="none"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColorHint="@color/lightgray"
+        app:layout_constraintStart_toStartOf="@+id/textView4"
+        app:layout_constraintTop_toBottomOf="@+id/textView4" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
