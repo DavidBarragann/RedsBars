@@ -1,10 +1,12 @@
 package com.example.redsbars.ui
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -13,9 +15,9 @@ import com.example.redsbars.R
 import com.example.redsbars.databinding.FragmentClientesBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
-import com.google.firebase.Timestamp
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 
 class ClientesFragment : Fragment() {
@@ -35,15 +37,18 @@ class ClientesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupClientsTable()
-        val button = binding.button
-        button.setOnClickListener {
-            val intent = Intent(requireContext(), NewCustomerActivity::class.java)
-            startActivity(intent)
+        checkMonthlyReset {
+            setupClientsTable()
+        }
+        binding.button.setOnClickListener {
+            startActivity(Intent(requireContext(), NewCustomerActivity::class.java))
         }
     }
 
     private fun setupClientsTable() {
+        while (binding.tableLayout.childCount > 1) {
+            binding.tableLayout.removeViewAt(1)
+        }
 
         db.collection("clientes")
             .get()
@@ -59,6 +64,7 @@ class ClientesFragment : Fragment() {
                     val daysTv = row.findViewById<TextView>(R.id.activeDaysTextView)
                     val paymentTv = row.findViewById<TextView>(R.id.paymentTextView)
                     val notesTv = row.findViewById<TextView>(R.id.notesTextView)
+                    val btnDelete = row.findViewById<ImageButton>(R.id.btnDelete)
 
                     val name = document.getString("nombre") ?: "-"
                     val phone = document.getString("contactoCel") ?: "-"
@@ -68,15 +74,46 @@ class ClientesFragment : Fragment() {
 
                     nameTv.text = name
                     phoneTv.text = phone
+                    daysTv.text = activeDays.toString()
+                    notesTv.text = notes
+
                     paymentTv.text = if (isPaid) "Pagado" else "Pendiente"
-                    if (isPaid) {
-                        paymentTv.setBackgroundResource(R.drawable.bg_status_paid)
-                    } else {
-                        paymentTv.setBackgroundResource(R.drawable.bg_status_unpaid)
+                    paymentTv.setBackgroundResource(
+                        if (isPaid) R.drawable.bg_status_paid
+                        else R.drawable.bg_status_unpaid
+                    )
+
+                    row.setOnClickListener {
+                        val intent = Intent(requireContext(), CustomerActivity::class.java)
+                        intent.putExtra("clientId", document.id)
+                        startActivity(intent)
                     }
 
-                    notesTv.text = notes
-                    daysTv.text = activeDays.toString()
+                    // 🗑 BOTÓN ELIMINAR
+                    btnDelete.setOnClickListener {
+
+                        // Evita que el click abra la activity
+                        it.isClickable = true
+
+                        AlertDialog.Builder(requireContext())
+                            .setTitle("Eliminar cliente")
+                            .setMessage("¿Estás seguro de eliminar a \"$name\"?\nEsta acción no se puede deshacer.")
+                            .setPositiveButton("Eliminar") { _, _ ->
+
+                                db.collection("clientes")
+                                    .document(document.id)
+                                    .delete()
+                                    .addOnSuccessListener {
+                                        setupClientsTable()
+                                    }
+                                    .addOnFailureListener {
+                                        it.printStackTrace()
+                                    }
+                            }
+                            .setNegativeButton("Cancelar", null)
+                            .show()
+                    }
+
                     binding.tableLayout.addView(row)
                 }
             }
@@ -85,17 +122,50 @@ class ClientesFragment : Fragment() {
             }
     }
 
-    private fun calculateActiveDays(timestamp: Timestamp?): Int {
-        if (timestamp == null) return 0
-
-        val start = timestamp.toDate()
-        val now = Date()
-        val diff = now.time - start.time
-        return (diff / (1000 * 60 * 60 * 24)).toInt()
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+    private fun checkMonthlyReset(onFinished: () -> Unit) {
+
+        val dateFormat = SimpleDateFormat("yyyy-MM", Locale.getDefault())
+        val currentMonth = dateFormat.format(Date())
+
+        val configRef = db.collection("config").document("stats")
+
+        configRef.get().addOnSuccessListener { doc ->
+
+            val lastReset = doc.getString("lastResetMonth")
+
+            if (lastReset != currentMonth) {
+
+                // Nuevo mes → reset
+                db.collection("clientes")
+                    .get()
+                    .addOnSuccessListener { result ->
+
+                        val batch = db.batch()
+
+                        for (document in result) {
+                            val ref = document.reference
+                            batch.update(ref, "diasActivoMes", 0)
+                        }
+
+                        batch.commit().addOnSuccessListener {
+
+                            // Guardamos mes nuevo
+                            configRef.set(
+                                mapOf("lastResetMonth" to currentMonth)
+                            )
+
+                            onFinished()
+                        }
+                    }
+
+            } else {
+                // Mismo mes
+                onFinished()
+            }
+        }
     }
 }

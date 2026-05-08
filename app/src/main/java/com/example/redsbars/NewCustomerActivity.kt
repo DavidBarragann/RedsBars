@@ -13,6 +13,11 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import java.io.File
 import java.util.*
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+
 
 class NewCustomerActivity : AppCompatActivity() {
 
@@ -23,6 +28,9 @@ class NewCustomerActivity : AppCompatActivity() {
     private var selectedPaymentDate: Timestamp? = null
     private var photoUri: Uri = Uri.EMPTY
     private var uploadedPhotoUrl: String? = null
+
+    private val CAMERA_PERMISSION_CODE = 1001
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +44,7 @@ class NewCustomerActivity : AppCompatActivity() {
         binding.atras.setOnClickListener { finish() }
     }
 
-    // 📅 DatePicker
+    // 📅 Fecha de pago
     private fun setupDatePicker() {
         binding.fechaProximo.setOnClickListener {
             val calendar = Calendar.getInstance()
@@ -60,37 +68,95 @@ class NewCustomerActivity : AppCompatActivity() {
     // 📸 Cámara
     private fun setupCamera() {
         binding.profileImage.setOnClickListener {
-            photoUri = getTmpFileUri()
-            cameraLauncher.launch(photoUri)
+            if (tienePermisoCamara()) {
+                abrirCamara()
+            } else {
+                pedirPermisoCamara()
+            }
         }
     }
 
     private fun getTmpFileUri(): Uri {
-        val tmpFile = File.createTempFile("tmp_image_file_", ".jpg", cacheDir).apply {
-            createNewFile()
-            deleteOnExit()
-        }
-        return FileProvider.getUriForFile(applicationContext, "com.example.redsbars.provider", tmpFile)
+        val tmpFile = File.createTempFile(
+            "cliente_",
+            ".jpg",
+            cacheDir
+        ).apply { deleteOnExit() }
+
+        return FileProvider.getUriForFile(
+            this,
+            "com.example.redsbars.provider",
+            tmpFile
+        )
+    }
+    private fun tienePermisoCamara(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
     }
 
+    private fun pedirPermisoCamara() {
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(Manifest.permission.CAMERA),
+            CAMERA_PERMISSION_CODE
+        )
+    }
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode == CAMERA_PERMISSION_CODE) {
+            if (grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            ) {
+                abrirCamara()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Se necesita permiso de cámara",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun abrirCamara() {
+        photoUri = getTmpFileUri()
+        cameraLauncher.launch(photoUri)
+    }
+
+
     private val cameraLauncher =
-        registerForActivityResult(ActivityResultContracts.TakePicture()) { isSuccess ->
-            if (isSuccess && photoUri != null) {
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            if (success && photoUri != null) {
                 binding.profileImage.setImageURI(photoUri)
-                val ref = storage.reference.child("clientes/${UUID.randomUUID()}.jpg")
+
+                val ref = storage.reference
+                    .child("clientes/${UUID.randomUUID()}.jpg")
 
                 ref.putFile(photoUri!!)
-                    .addOnSuccessListener { 
+                    .addOnSuccessListener {
                         ref.downloadUrl.addOnSuccessListener { uri ->
                             uploadedPhotoUrl = uri.toString()
-                            Toast.makeText(this, "Foto subida correctamente", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                this,
+                                "Foto subida correctamente",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(this, "Error al subir la foto: ${e.message}", Toast.LENGTH_LONG).show()
+                    .addOnFailureListener {
+                        Toast.makeText(
+                            this,
+                            "Error al subir foto",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
-            } else {
-                Toast.makeText(this, "No se tomó ninguna foto", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -98,13 +164,16 @@ class NewCustomerActivity : AppCompatActivity() {
     private fun setupSaveButton() {
         binding.aceptar.setOnClickListener {
 
-            if (binding.cliente.text.isNullOrEmpty() || selectedPaymentDate == null) {
-                Toast.makeText(this, "Completa los campos obligatorios", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (uploadedPhotoUrl == null) {
-                Toast.makeText(this, "Espera a que la foto termine de subirse", Toast.LENGTH_SHORT).show()
+            if (
+                binding.cliente.text.isNullOrBlank() ||
+                selectedPaymentDate == null ||
+                uploadedPhotoUrl == null
+            ) {
+                Toast.makeText(
+                    this,
+                    "Completa todos los campos obligatorios",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
 
@@ -115,7 +184,7 @@ class NewCustomerActivity : AppCompatActivity() {
                 "contactoCel" to binding.phone.text.toString(),
                 "contactoEmail" to binding.emailedittext.text.toString(),
                 "observaciones" to binding.observacionesEditText.text.toString(),
-                "diasActivoMes" to 1,
+                "diasActivoMes" to 0,
                 "fechaAlta" to now,
                 "fechaPago" to selectedPaymentDate,
                 "pago" to binding.checkBox.isChecked,
@@ -125,12 +194,20 @@ class NewCustomerActivity : AppCompatActivity() {
 
             db.collection("clientes")
                 .add(cliente)
-                .addOnSuccessListener { 
-                    Toast.makeText(this, "Cliente agregado", Toast.LENGTH_SHORT).show()
+                .addOnSuccessListener {
+                    Toast.makeText(
+                        this,
+                        "Cliente creado correctamente",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     finish()
                 }
-                .addOnFailureListener { 
-                    Toast.makeText(this, "Error al guardar", Toast.LENGTH_SHORT).show()
+                .addOnFailureListener {
+                    Toast.makeText(
+                        this,
+                        "Error al guardar cliente",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
         }
     }

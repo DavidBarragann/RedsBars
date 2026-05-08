@@ -1,24 +1,23 @@
 package com.example.redsbars.ui
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.ImageButton
 import android.widget.TableRow
 import android.widget.TextView
-import com.example.redsbars.NewCustomerActivity
 import com.example.redsbars.R
-import com.example.redsbars.databinding.FragmentClientesBinding
 import com.example.redsbars.databinding.FragmentPaymentsBinding
 import com.google.firebase.Firebase
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
-import java.util.Locale
-import com.google.firebase.Timestamp
+import java.util.Calendar
 import java.util.Date
-
+import java.util.Locale
 
 class PaymentsFragment : Fragment() {
 
@@ -35,14 +34,30 @@ class PaymentsFragment : Fragment() {
         return binding.root
     }
 
+    private fun isSameDay(d1: Date, d2: Date): Boolean {
+        val c1 = Calendar.getInstance().apply { time = d1 }
+        val c2 = Calendar.getInstance().apply { time = d2 }
+
+        return c1.get(Calendar.YEAR) == c2.get(Calendar.YEAR) &&
+                c1.get(Calendar.DAY_OF_YEAR) == c2.get(Calendar.DAY_OF_YEAR)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupPaymentsTable()
     }
 
-    private fun setupPaymentsTable() {
+    var totalmes: Int = 0
 
-        binding.tableLayout.removeAllViews()
+    private fun setupPaymentsTable() {
+        totalmes=0
+
+        while (binding.tableLayout.childCount > 1) {
+            binding.tableLayout.removeViewAt(1)
+        }
+
+
+        val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
 
         db.collection("clientes")
             .get()
@@ -51,28 +66,56 @@ class PaymentsFragment : Fragment() {
                 for (document in result) {
 
                     val row = layoutInflater
-                        .inflate(R.layout.table_row, binding.tableLayout, false) as TableRow
+                        .inflate(
+                            R.layout.table_payments_row,
+                            binding.tableLayout,
+                            false
+                        ) as TableRow
 
                     val nameTv = row.findViewById<TextView>(R.id.nameTextView)
                     val phoneTv = row.findViewById<TextView>(R.id.cellphoneTextView)
-                    val daysTv = row.findViewById<TextView>(R.id.activeDaysTextView)
                     val paymentTv = row.findViewById<TextView>(R.id.paymentTextView)
-                    val notesTv = row.findViewById<TextView>(R.id.notesTextView)
-                    val btnPagoRealizado = row.findViewById<View>(R.id.btnPagoRealizado)
+                    val prevPayTv = row.findViewById<TextView>(R.id.pagoantTextView)
+                    val nextPayTv = row.findViewById<TextView>(R.id.nextPayTextView)
+                    val cantPagoTv = row.findViewById<TextView>(R.id.cantPagoTextView)
+
+                    val btnPagoRealizado =
+                        row.findViewById<ImageButton>(R.id.btnPagoRealizado)
 
                     val name = document.getString("nombre") ?: "-"
                     val phone = document.getString("contactoCel") ?: "-"
-                    val isPaid = document.getBoolean("pago") ?: false
-                    val notes = document.getString("observaciones") ?: "-"
-                    val activeDays = document.getLong("diasActivoMes") ?: 0
+                    val isPaidFromDb = document.getBoolean("pago") ?: false
+                    var isPaid = isPaidFromDb
+                    val cantPago = document.getString("cantidadPago") ?: "-"
 
+                    val cantPagoConv = cantPago.toIntOrNull() ?: 0
+                    totalmes=totalmes+cantPagoConv
+
+
+                    val fechaPagoTs = document.getTimestamp("fechaPago")
+                    val hoy = Date()
+
+
+
+                    if (fechaPagoTs != null && isPaidFromDb) {
+                        val fechaPago = fechaPagoTs.toDate()
+
+                        // Si la fecha de pago ya pasó (es antes de 'hoy') o es hoy mismo
+                        if (fechaPago.before(hoy) || isSameDay(fechaPago, hoy)) {
+                            isPaid = false
+                            db.collection("clientes")
+                                .document(document.id)
+                                .update("pago", false)
+                                .addOnSuccessListener {
+                                    // Opcional: registrar en logs que se actualizó
+                                }
+                        }
+                    }
                     nameTv.text = name
                     phoneTv.text = phone
-                    daysTv.text = activeDays.toString()
-                    notesTv.text = notes
+                    cantPagoTv.text = cantPago
                     paymentTv.text = if (isPaid) "Pagado" else "Pendiente"
 
-                    // 🎨 Estatus visual
                     if (isPaid) {
                         paymentTv.setBackgroundResource(R.drawable.bg_status_paid)
                         btnPagoRealizado.visibility = View.GONE
@@ -81,14 +124,38 @@ class PaymentsFragment : Fragment() {
                         btnPagoRealizado.visibility = View.VISIBLE
                     }
 
-                    // ✅ Botón "Pago realizado"
+                    val prevPagoTs = document.getTimestamp("pagoAnterior")
+                    prevPayTv.text = if (prevPagoTs != null) {
+                        dateFormat.format(prevPagoTs.toDate())
+                    } else {
+                        "-"
+                    }
+
+                    val nextPagoTs = document.getTimestamp("fechaPago")
+                    nextPayTv.text = if (nextPagoTs != null) {
+                        dateFormat.format(nextPagoTs.toDate())
+                    } else {
+                        "-"
+                    }
+                    val calendar = Calendar.getInstance()
+                    calendar.add(Calendar.MONTH, 1)
+
                     btnPagoRealizado.setOnClickListener {
+                        val now = Timestamp(Date())
+
+                        val calendar = Calendar.getInstance()
+                        calendar.time = Date()
+                        calendar.add(Calendar.MONTH, 1)
+
+                        val nextMonth = Timestamp(calendar.time)
+
                         db.collection("clientes")
                             .document(document.id)
                             .update(
                                 mapOf(
                                     "pago" to true,
-                                    "pagoAnterior" to Timestamp(Date())
+                                    "pagoAnterior" to now,
+                                    "fechaPago" to nextMonth
                                 )
                             )
                             .addOnSuccessListener {
@@ -101,12 +168,13 @@ class PaymentsFragment : Fragment() {
 
                     binding.tableLayout.addView(row)
                 }
+                binding.totalmes.text = totalmes.toString()
+
             }
             .addOnFailureListener {
                 it.printStackTrace()
             }
     }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

@@ -2,14 +2,16 @@
 <TableRow xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="64dp"
+    android:gravity="center_vertical">
 
     <TextView
         android:id="@+id/nameTextView"
         android:layout_width="0dp"
-        android:layout_height="48dp"
+        android:layout_height="match_parent"
         android:layout_weight="2"
         android:gravity="center"
+        android:padding="4dp"
         android:textColor="#000"
         android:background="@drawable/cell_shape"
         android:textSize="13sp"
@@ -18,9 +20,10 @@
     <TextView
         android:id="@+id/cellphoneTextView"
         android:layout_width="0dp"
-        android:layout_height="48dp"
+        android:layout_height="match_parent"
         android:layout_weight="1"
         android:gravity="center"
+        android:padding="4dp"
         android:textColor="#000"
         android:background="@drawable/cell_shape"
         android:textSize="13sp"
@@ -29,21 +32,24 @@
     <TextView
         android:id="@+id/paymentTextView"
         android:layout_width="0dp"
-        android:layout_height="48dp"
+        android:layout_height="match_parent"
         android:layout_weight="1"
         android:gravity="center"
-        android:textColor="#000"
+        android:padding="4dp"
+        android:textColor="@color/white"
         android:background="@drawable/cell_shape"
-        android:textSize="13sp"
+        android:textSize="12sp"
+        android:textStyle="bold"
         android:fontFamily="@font/inter" />
 
     <TextView
         android:id="@+id/pagoantTextView"
         android:layout_width="0dp"
-        android:layout_height="48dp"
+        android:layout_height="match_parent"
         android:layout_weight="2"
         android:gravity="center"
-        android:textColor="@color/white"
+        android:padding="4dp"
+        android:textColor="@color/black"
         android:background="@drawable/cell_shape"
         android:textSize="13sp"
         android:fontFamily="@font/inter" />
@@ -51,33 +57,45 @@
     <TextView
         android:id="@+id/nextPayTextView"
         android:layout_width="0dp"
-        android:layout_height="48dp"
+        android:layout_height="match_parent"
         android:layout_weight="2"
         android:gravity="center"
+        android:padding="4dp"
         android:textColor="#000"
         android:background="@drawable/cell_shape"
         android:textSize="13sp"
         android:fontFamily="@font/inter" />
 
-    <!-- 🔥 COLUMNA DE ACCIONES -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:layout_weight="2"
-        android:orientation="vertical"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="horizontal"
         android:gravity="center"
         android:background="@drawable/cell_shape">
 
         <ImageButton
             android:id="@+id/btnPagoRealizado"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
             android:src="@drawable/baseline_check_24"
             android:contentDescription="Pago"
             app:tint="#2EAD4B" />
-
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/cantPagoTextView"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="2"
+        android:gravity="center"
+        android:padding="4dp"
+        android:textColor="#000"
+        android:background="@drawable/cell_shape"
+        android:textSize="13sp"
+        android:fontFamily="@font/inter" />
+
+
 
 </TableRow>

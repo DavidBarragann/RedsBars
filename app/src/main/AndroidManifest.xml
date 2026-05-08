@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -12,13 +14,22 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.RedsBars">
         <activity
+            android:name=".PaymentData"
+            android:exported="false" />
+        <activity
+            android:name=".ScanCustomerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CustomerActivity"
+            android:exported="false" />
+        <activity
             android:name=".NewCustomerActivity"
             android:exported="false" />
         <activity
             android:name=".ui.login.LoginActivity"
             android:exported="false"
             android:label="@string/title_activity_login"
-            android:theme="@style/Theme.RedsBars"></activity>
+            android:theme="@style/Theme.RedsBars" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -30,6 +41,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -40,7 +55,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
         </provider>
-
     </application>
 
 </manifest>
